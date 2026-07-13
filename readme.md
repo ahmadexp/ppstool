@@ -1,6 +1,17 @@
 # ppstool
 
-`ppstool` is a small Linux utility for inspecting and configuring PTP Hardware
+<p align="center">
+  <img src="assets/ppstool-icon.png" alt="ppstool icon" width="180">
+</p>
+
+<p align="center"><strong>Inspect, configure, and validate precision-timing hardware.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/ahmadexp/ppstool/actions/workflows/ci.yml"><img src="https://github.com/ahmadexp/ppstool/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
+
+`ppstool` is a utility for inspecting and configuring precision-timing hardware.
+On Linux it controls PTP Hardware
 Clock devices such as `/dev/ptp0`. It is useful for NIC PPS, external timestamp,
 periodic output, pin configuration, PHC time reads, and offset measurements.
 
@@ -8,6 +19,34 @@ The project now includes:
 
 - `ppstool`: the command line tool, with stricter argument validation.
 - `ppstool-gui.py`: a curses terminal UI that runs the same CLI.
+- `ppstool-windows.pyw`: a native Windows GUI for the Intel Time-Aware GPIO
+  (TGPIO) KMDF driver.
+
+## Highlights
+
+- Inspect PTP clock capabilities, pins, time, and system/PHC offsets.
+- Configure external timestamp inputs and periodic PPS outputs.
+- Use either the C command-line tool or an interactive terminal interface on
+  Linux.
+- Control Intel TGPIO hardware through a native desktop interface on Windows.
+
+## Windows TGPIO GUI
+
+The Windows port talks directly to the `\\.\TGPIO` driver interface; it does
+not require `tgpioctl.exe` or a C compiler. It supports driver information,
+live status for both hardware blocks, rising/falling/both-edge input capture,
+timestamp monitoring, periodic output, UTC-second alignment, output stop, and
+polarity inversion.
+
+Requirements are Windows, Python 3 with Tkinter, and the TGPIO KMDF driver.
+Double-click `run-windows-gui.cmd`. The launcher requests elevation because
+the driver intentionally permits only Administrators and SYSTEM to access raw
+MMIO. Periods accept forms such as `1s`, `500ms`, `100us`, and `1000000ns`.
+
+The Windows driver currently has a smaller feature set than Linux PTP: PPS
+discipline, phase servo/nudging, asymmetric duty cycles, and one-shot pulses
+are not exposed by its v1 IOCTL API, so the GUI does not present misleading
+controls for them.
 
 ## Requirements
 
@@ -38,6 +77,12 @@ Check the terminal UI syntax without building the C tool:
 
 ```sh
 make ui
+```
+
+Run all Python syntax checks and platform-independent Windows backend tests:
+
+```sh
+make test
 ```
 
 Build the terminal UI as a self-contained Python zipapp:
