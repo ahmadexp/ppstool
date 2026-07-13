@@ -14,7 +14,7 @@ GUI_APP := ppstool-gui.pyz
 ZIPAPP_DIR := .ppstool-gui-zipapp
 ZIPAPP_EMBED_CLI ?= 1
 
-.PHONY: all check clean gui install install-gui install-ui ui uninstall zipapp
+.PHONY: all check clean gui install install-gui install-ui test ui uninstall windows-check zipapp
 
 all: $(TARGET)
 
@@ -42,6 +42,12 @@ $(GUI_APP): $(GUI)
 	rm -rf $(ZIPAPP_DIR)
 
 check: $(TARGET) gui zipapp
+
+windows-check:
+	python3 -m py_compile ppstool-windows.pyw tgpio_windows.py test_tgpio_windows.py
+	python3 -m unittest -v test_tgpio_windows.py
+
+test: gui windows-check
 
 install: $(TARGET)
 	install -d $(DESTDIR)$(BINDIR)
